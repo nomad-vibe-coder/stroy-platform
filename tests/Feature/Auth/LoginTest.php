@@ -162,16 +162,17 @@ class LoginTest extends TestCase
         $email = 'ratelimit-'.uniqid().'@test.local';
 
         // 5 попыток в минуту разрешено, 6-я — 429 (лимитор по email)
+        // пароль корректный по формату (min:6), но неверный
         for ($i = 1; $i <= 5; $i++) {
             $this->postJson('/api/auth/login', [
                 'email' => $email,
-                'password' => 'bad',
+                'password' => 'wrong-pass',
             ])->assertStatus(401);
         }
 
         $this->postJson('/api/auth/login', [
             'email' => $email,
-            'password' => 'bad',
+            'password' => 'wrong-pass',
         ])->assertStatus(429);
     }
 }

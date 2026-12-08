@@ -71,6 +71,15 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Mailpit: демо-почтовый сервер для e-mail рассылок (п. 5.5 ТЗ)
+  # SMTP для приложения: mailpit:1025, веб-интерфейс: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.20
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+    restart: unless-stopped
+
 volumes:
   pgdata:
   redisdata:
