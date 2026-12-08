@@ -33,7 +33,7 @@ class Handler extends ExceptionHandler
         });
 
         // Ошибки JWT (истёк/недействителен токен) → 401 JSON
-        $this->renderable(function (\PhpOpenSourceSaver\JwtAuth\Exceptions\JWTException $e, $request) {
+        $this->renderable(function (\PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException $e, $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 401);
             }

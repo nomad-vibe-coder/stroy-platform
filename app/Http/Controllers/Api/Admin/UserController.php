@@ -22,8 +22,8 @@ class UserController extends Controller
     {
         $query = User::query()->with('partner:id,name');
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->string('role'));
+        if ($role = trim((string) $request->query('role'))) {
+            $query->where('role', $role);
         }
 
         if ($search = trim((string) $request->query('q'))) {
