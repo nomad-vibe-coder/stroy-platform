@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Строительная платформа — демо (Этапы 1–2)</title>
+<style>
+  :root {
+    --blue: #2563eb; --blue-dark: #1d4ed8; --ink: #0f172a; --muted: #64748b;
+    --bg: #f8fafc; --card: #ffffff; --line: #e2e8f0; --green: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-weight: 700; font-size: 17px; color: var(--blue); }
+  .logo span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .badge { background: #dcfce7; color: var(--green); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
+  .hero { padding: 56px 0 40px; text-align: center; }
+  .hero h1 { font-size: 34px; letter-spacing: -0.5px; margin-bottom: 12px; }
+  .hero p { color: var(--muted); font-size: 17px; max-width: 720px; margin: 0 auto 24px; }
+  .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 22px; min-width: 150px; }
+  .stat b { display: block; font-size: 24px; color: var(--blue); }
+  .stat span { font-size: 13px; color: var(--muted); }
+  h2 { font-size: 24px; margin: 48px 0 6px; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .item h3 { font-size: 15px; margin-bottom: 6px; }
+  .item h3::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 8px; }
+  .item p { font-size: 14px; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } .hero h1 { font-size: 26px; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .panel h3 { font-size: 16px; margin-bottom: 10px; }
+  .panel ul { list-style: none; font-size: 14px; }
+  .panel li { padding: 5px 0 5px 22px; position: relative; color: var(--muted); }
+  .panel li::before { content: "•"; position: absolute; left: 6px; color: var(--blue); font-weight: 700; }
+  .panel.next li::before { content: "→"; color: var(--muted); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  figure { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  figure img { width: 100%; display: block; border-bottom: 1px solid var(--line); }
+  figure figcaption { font-size: 13px; color: var(--muted); padding: 10px 14px; }
+  figure figcaption b { color: var(--ink); display: block; font-size: 14px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { background: #f1f5f9; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  footer { margin: 56px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-align: center; }
+  a { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">CRM платформа<span>Строительство · демо-витрина</span></div>
+    <div class="badge">Этапы 1–2 готовы · 09.12.2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Строительная платформа: CRM партнёров и партнёрская система</h1>
+    <p>Витрина по ТЗ v1.0 от 07.12.2026. Рабочая CRM с ролями, канбаном
+       этапов, сделками, задачами и e-mail-рассылками на Laravel + Vue 3.</p>
+    <div class="stats">
+      <div class="stat"><b>44</b><span>автотеста (241 утверждение)</span></div>
+      <div class="stat"><b>5</b><span>ролей и матрица прав</span></div>
+      <div class="stat"><b>12</b><span>страниц интерфейса</span></div>
+      <div class="stat"><b>17</b><span>таблиц в БД</span></div>
+      <div class="stat"><b>2</b><span>этапа из 4 выполнено</span></div>
+    </div>
+  </section>
+
+  <h2>Что уже работает</h2>
+  <p class="sub">Пункт 5.1 ТЗ (CRM для партнёров) — полностью, плюс матрица прав и рассылки.</p>
+  <div class="grid">
+    <div class="item"><h3>Клиенты с фильтрами и поиском</h3><p>Этап строительства, дата последней покупки, сумма, источник; поиск по имени, телефону, email.</p></div>
+    <div class="item"><h3>Карточка клиента</h3><p>Контакты, текущий этап, заметки, история покупок, привязанные задачи, история этапов.</p></div>
+    <div class="item"><h3>Сделки и автомат статусов</h3><p>Ручной ввод (сумма, категория, дата, источник), переходы «новая → подтверждена → оплачена → закрыта/отменена», 422 на недопустимый переход.</p></div>
+    <div class="item"><h3>Задачи и напоминания</h3><p>Создание, срок, статус, привязка к клиенту; фильтр и счётчик просроченных.</p></div>
+    <div class="item"><h3>Канбан по этапам</h3><p>Drag &amp; drop карточек: Фундамент → Стены → Кровля → Отделка; смена этапа с историей (кто, когда, откуда → куда).</p></div>
+    <div class="item"><h3>Дашборд партнёра</h3><p>Метрики за 7/30/90 дней: клиенты, сделки по статусам, задачи, начисления.</p></div>
+    <div class="item"><h3>E-mail-рассылки через очередь</h3><p>Фильтры получателей, статусы «в очереди → отправлена», письмо видно в mailpit; scope «всем» — только админ.</p></div>
+    <div class="item"><h3>Матрица прав (5 ролей)</h3><p>Админ, партнёр, менеджер, бухгалтер, клиент: свои данные, 403 вне зоны доступа, restricted-экран для бухгалтера.</p></div>
+    <div class="item"><h3>Mobile-first интерфейс</h3><p>Адаптивная вёрстка на Tailwind CSS: боковое меню на десктопе, бургер на мобильных.</p></div>
+  </div>
+
+  <h2>Готово и что дальше</h2>
+  <div class="cols">
+    <div class="panel">
+      <h3>✓ Выполнено (Этапы 1–2)</h3>
+      <ul>
+        <li>п. 5.1 CRM для партнёров — полностью</li>
+        <li>п. 5.5 Рассылки: e-mail через Laravel Queue + SMTP</li>
+        <li>п. 6.1 Стек: Laravel 10, PostgreSQL 15, Redis, Docker, Vue 3 + Inertia</li>
+        <li>Раздел 4: роли, policies, SQL-скоупы видимости</li>
+        <li>Раздел 10 (частично): запуск одной командой, 44 smoke-теста</li>
+      </ul>
+    </div>
+    <div class="panel next">
+      <h3>Дальше (Этапы 3–4)</h3>
+      <ul>
+        <li>п. 5.2 ЛК клиента: бонусы, история, акции, QR</li>
+        <li>п. 5.3 Биллинг: комиссии, отчёты, экспорт Excel/PDF</li>
+        <li>п. 5.4 Админ-панель: настройки, аналитика, CSV-импорт</li>
+        <li>п. 5.6 Интеграция с WordPress (SSO)</li>
+        <li>Оценка: ~18–25 часов (1–2 недели)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Скриншоты</h2>
+  <p class="sub">Клик по картинке — откроется в полном размере.</p>
+  <div class="gallery">
+    <figure><a href="img/01-login.png" target="_blank"><img src="img/01-login.png" alt="Экран входа" loading="lazy"></a><figcaption><b>1. Вход</b>Авторизация по email и паролю</figcaption></figure>
+    <figure><a href="img/02-dashboard.png" target="_blank"><img src="img/02-dashboard.png" alt="Дашборд" loading="lazy"></a><figcaption><b>2. Дашборд партнёра</b>Метрики за период, воронка статусов, этапы</figcaption></figure>
+    <figure><a href="img/03-clients.png" target="_blank"><img src="img/03-clients.png" alt="Клиенты" loading="lazy"></a><figcaption><b>3. Клиенты</b>Фильтры по этапу, дате, сумме, источнику + поиск</figcaption></figure>
+    <figure><a href="img/04-client-card.png" target="_blank"><img src="img/04-client-card.png" alt="Карточка клиента" loading="lazy"></a><figcaption><b>4. Карточка клиента</b>Сделки, задачи, заметки, история этапов</figcaption></figure>
+    <figure><a href="img/05-kanban.png" target="_blank"><img src="img/05-kanban.png" alt="Канбан" loading="lazy"></a><figcaption><b>5. Канбан</b>Перетаскивание карточек по этапам строительства</figcaption></figure>
+    <figure><a href="img/06-deals.png" target="_blank"><img src="img/06-deals.png" alt="Сделки" loading="lazy"></a><figcaption><b>6. Сделки</b>Ручной ввод и переходы статусов</figcaption></figure>
+    <figure><a href="img/07-tasks.png" target="_blank"><img src="img/07-tasks.png" alt="Задачи" loading="lazy"></a><figcaption><b>7. Задачи</b>Сроки, статусы, фильтр просроченных</figcaption></figure>
+    <figure><a href="img/08-mailings.png" target="_blank"><img src="img/08-mailings.png" alt="Рассылки" loading="lazy"></a><figcaption><b>8. Рассылки</b>Создание, статусы очереди, фильтры получателей</figcaption></figure>
+    <figure><a href="img/09-mailpit.png" target="_blank"><img src="img/09-mailpit.png" alt="Письмо" loading="lazy"></a><figcaption><b>9. Доставленное письмо</b>Рассылка дошла через очередь до SMTP</figcaption></figure>
+    <figure><a href="img/10-accountant-restricted.png" target="_blank"><img src="img/10-accountant-restricted.png" alt="Права бухгалтера" loading="lazy"></a><figcaption><b>10. Права доступа</b>Бухгалтер вне CRM-модуля</figcaption></figure>
+    <figure><a href="img/11-mobile-clients.png" target="_blank"><img src="img/11-mobile-clients.png" alt="Мобильные клиенты" loading="lazy"></a><figcaption><b>11. Мобильная версия</b>Клиенты на экране 390 px</figcaption></figure>
+    <figure><a href="img/12-mobile-kanban.png" target="_blank"><img src="img/12-mobile-kanban.png" alt="Мобильный канбан" loading="lazy"></a><figcaption><b>12. Мобильный канбан</b>Доска этапов на телефоне</figcaption></figure>
+  </div>
+
+  <h2>Запуск у себя</h2>
+  <p class="sub">Нужен Docker — платформа поднимается одной командой.</p>
+  <pre>git clone &lt;ссылка-на-репозиторий&gt;
+cd &lt;папка-репозитория&gt;
+.\scripts\setup.ps1        # Windows (PowerShell)
+# Linux: см. README.md — composer install, migrate --seed, npm build, docker compose up</pre>
+  <table>
+    <tr><th>Адрес</th><th>Назначение</th></tr>
+    <tr><td>http://localhost:8080/login</td><td>Вход в CRM</td></tr>
+    <tr><td>http://localhost:8080/dashboard</td><td>Дашборд партнёра</td></tr>
+    <tr><td>http://localhost:8025</td><td>Mailpit — письма рассылок</td></tr>
+    <tr><td>http://localhost:8080/api/health</td><td>Проверка сервисов (БД, Redis, очередь)</td></tr>
+  </table>
+  <p class="sub" style="margin-top:14px">Демо-входы (пароль у всех — <code>password</code>):
+    <code>partner@platform.local</code> · <code>manager@platform.local</code> ·
+    <code>accountant@platform.local</code> · <code>admin@platform.local</code> ·
+    <code>client@platform.local</code></p>
+
+  <h2>Документация в репозитории</h2>
+  <div class="grid">
+    <div class="item"><h3>README.md</h3><p>Статус проекта, полная инструкция установки, демо-сценарий, типовые проблемы.</p></div>
+    <div class="item"><h3>docs/database-schema.md</h3><p>17 таблиц, ER-диаграмма, правила расчёта комиссий.</p></div>
+    <div class="item"><h3>docs/api-and-roles.md</h3><p>REST API, матрица прав, веб-маршруты, примеры curl.</p></div>
+    <div class="item"><h3>Klentu/README.md</h3><p>Демо-пакет для заказчика: скриншоты, сценарий показа, чеклист по ТЗ.</p></div>
+    <div class="item"><h3>tests/</h3><p>44 автотеста: авторизация, права, статусы, фильтры, канban, очередь рассылок.</p></div>
+    <div class="item"><h3>scripts/setup.ps1</h3><p>Развёртывание на чистой машине за один проход (критерий п. 10 ТЗ).</p></div>
+  </div>
+
+</div>
+
+<footer>
+  Строительная платформа · ТЗ v1.0 от 07.12.2026 · Этапы 1–2 выполнены 09.12.2026
+</footer>
+
+</body>
+</html>
