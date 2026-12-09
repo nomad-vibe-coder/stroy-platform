@@ -1,6 +1,7 @@
-# API и матрица прав — Этап 1
+# API и матрица прав — Этапы 1–2
 
-Аутентификация: **JWT** (`Authorization: Bearer <token>`).
+Аутентификация **API**: JWT (`Authorization: Bearer <token>`).
+Аутентификация **веба** (Этап 2): session — стандартный вход Inertia.
 Лимиты: API — 60 запросов/мин, вход — 5 попыток/мин на email (п. 6.2 ТЗ).
 
 ## Эндпоинты
@@ -14,7 +15,21 @@
 | POST | `/api/auth/refresh` | любой вошедший | Продление JWT |
 | POST | `/api/auth/logout` | любой вошедший | Инвалидация токена |
 | GET | `/api/clients` | admin, partner, partner_manager | Список с фильтрами/поиском |
+| POST | `/api/clients` | admin, partner | Создание клиента |
 | GET | `/api/clients/{id}` | по политике (свои) | Карточка: контакты, этап, сделки, задачи |
+| PATCH | `/api/clients/{id}` | по политике | Обновление карточки |
+| PATCH | `/api/clients/{id}/stage` | `changeStage` | Смена этапа + запись в историю |
+| GET | `/api/deals` | admin, partner, partner_manager | Сделки с фильтрами |
+| POST | `/api/deals` | `DealPolicy::create` | Ручной ввод сделки |
+| PATCH | `/api/deals/{id}/status` | по политике | Конечный автомат статусов |
+| GET | `/api/tasks` | admin, partner, partner_manager | Задачи (+ `overdue=1`) |
+| POST | `/api/tasks` | `TaskPolicy::create` | Новая задача/напоминание |
+| PATCH | `/api/tasks/{id}/status` | по политике | Смена статуса (done → `completed_at`) |
+| GET | `/api/kanban` | CRM-роли | Доска: этапы → клиенты |
+| GET | `/api/dashboard` | CRM-роли (403 для бухгалтера/клиента) | Метрики за 7/30/90 дней |
+| GET | `/api/mailings` | CRM-роли | История рассылок (только свои) |
+| POST | `/api/mailings` | CRM-роли (`scope=all` — админ) | Рассылка → очередь |
+| GET | `/api/mailings/{id}` | по политике | Детали рассылки |
 | GET | `/api/admin/users` | **только admin** | Пользователи и роли |
 
 ### Фильтры `GET /api/clients`
@@ -23,9 +38,35 @@
 |---|---|
 | `q` | Поиск по имени / телефону / email (в PG — регистронезависимый `ilike`) |
 | `stage_id` | Этап строительства |
+| `source` | Источник (website / qr / import / manual / referral) |
+| `min_amount` | Сумма подтверждённых+оплаченных+закрытых сделок от |
 | `partner_id` | Партнёр (только для админа) |
 | `purchased_since` | Клиенты с покупками после даты |
 | `per_page` | 1–100, по умолчанию 15 |
+
+Фильтры сделок: `status`, `client_id`, `category_id`, `date_from`,
+`date_to`, `q`. Задач: `status`, `overdue=1`, `due_before`.
+
+### Конечный автомат статусов сделки
+
+```
+new ──→ confirmed ──→ paid ──→ closed
+  │         │
+  └──→ cancelled ←──┘
+```
+
+Недопустимый переход → **422** с `errors.status`.
+
+## Веб-маршруты (Этап 2, Inertia + session)
+
+| Группа | Маршруты |
+|---|---|
+| guest | `GET/POST /login`, `GET/POST /register` |
+| auth | `POST /logout`, `GET /dashboard`, `GET /clients`, `GET /clients/{id}`, `POST /clients`, `PATCH /clients/{id}`, `PATCH /clients/{id}/stage`, `GET /kanban`, `GET /deals`, `POST /deals`, `PATCH /deals/{id}/status`, `GET /tasks`, `POST /tasks`, `PATCH /tasks/{id}/status`, `GET /mailings`, `POST /mailings` |
+
+Экраны (Vue): `Auth/Login`, `Auth/Register`, `Dashboard`,
+`Clients/Index`, `Clients/Show`, `Kanban/Index`, `Deals/Index`,
+`Tasks/Index`, `Mailings/Index`.
 
 ## Матрица прав (раздел 4 ТЗ) → реализация
 

@@ -3,24 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreClientRequest;
+use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
+use App\Models\ClientStageHistory;
+use App\Services\Audit\AuditLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Validator;
 
 /**
- * CRM: список клиентов и карточка клиента (п. 5.1 ТЗ).
+ * CRM: клиенты — список, карточка, создание, правка,
+ * смена этапа (канбан) — п. 5.1 ТЗ.
  *
- * Скоупинг по ролям (матрица прав, раздел 4 ТЗ):
- *  - админ — все клиенты;
- *  - партнёр — только свои (assigned_partner_id);
- *  - менеджер партнёра — только назначенные (assigned_manager_id);
- *  - бухгалтер и клиент — доступ закрыт (403).
+ * Скоупинг по ролям вынесен в Client::scopeVisibleTo
+ * (общий с веб-контроллерами Inertia).
  */
 class ClientController extends Controller
 {
     /**
-     * Список клиентов с фильтрами и поиском.
+     * Список клиентов с фильтрами и поиском (п. 5.1 ТЗ):
+     * этап, дата последней покупки, сумма, источник.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -29,58 +34,14 @@ class ClientController extends Controller
         /** @var \App\Models\User $user */
         $user = $request->user();
 
-        $query = Client::query()->with([
-            'stage:id,name,code,sort_order',
-            'partner:id,name',
-            'manager:id,name',
-        ]);
-
-        // Скоупинг по роли
-        if ($user->isPartner()) {
-            // Партнёр без привязки к компании не видит ничего
-            // (защита от IS NULL-скоупа)
-            $query->whereNotNull('assigned_partner_id')
-                ->where('assigned_partner_id', $user->partner_id);
-        } elseif ($user->isPartnerManager()) {
-            $query->whereNotNull('assigned_manager_id')
-                ->where('assigned_manager_id', $user->id);
-        }
-
-        // Фильтр по этапу строительства
-        if ($request->filled('stage_id')) {
-            $query->where('stage_id', $request->integer('stage_id'));
-        }
-
-        // Фильтр по партнёру (только админ)
-        if ($request->filled('partner_id') && $user->isAdmin()) {
-            $query->where('assigned_partner_id', $request->integer('partner_id'));
-        }
-
-        // Фильтр: клиенты с покупками после указанной даты
-        // (кривая дата из query не должна ронять запрос)
-        $purchasedSince = $request->query('purchased_since');
-        if (is_string($purchasedSince) && strtotime($purchasedSince) !== false) {
-            $query->whereDate(
-                'last_purchase_at',
-                '>=',
-                date('Y-m-d', strtotime($purchasedSince))
-            );
-        }
-
-        // Поиск: имя, телефон, email (п. 5.1 ТЗ)
-        if ($search = trim((string) $request->query('q'))) {
-            // ilike — регистронезависимый поиск в PostgreSQL;
-            // в тестах (sqlite) используется LIKE
-            $operator = $query->getQuery()->getConnection()->getDriverName() === 'pgsql'
-                ? 'ilike'
-                : 'like';
-
-            $query->where(function ($q) use ($search, $operator) {
-                $q->where('name', $operator, "%{$search}%")
-                    ->orWhere('phone', $operator, "%{$search}%")
-                    ->orWhere('email', $operator, "%{$search}%");
-            });
-        }
+        $query = Client::query()
+            ->visibleTo($user)
+            ->applyFilters($request->query(), $user)
+            ->with([
+                'stage:id,name,code,sort_order',
+                'partner:id,name',
+                'manager:id,name',
+            ]);
 
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
@@ -102,9 +63,105 @@ class ClientController extends Controller
             'manager:id,name',
             'deals' => fn ($q) => $q->with('category:id,name')->orderByDesc('deal_date'),
             'tasks' => fn ($q) => $q->orderBy('due_date'),
+            'stageHistory.fromStage',
             'stageHistory.toStage',
+            'stageHistory.changedBy:id,name',
         ]);
 
         return new ClientResource($client);
+    }
+
+    /**
+     * Создание карточки клиента вручную.
+     */
+    public function store(StoreClientRequest $request): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $data = $request->validated();
+
+        // Назначения: партнёр/менеджер работают только со своей компанией
+        if ($user->isPartner() || $user->isPartnerManager()) {
+            $data['assigned_partner_id'] = $user->partner_id;
+        }
+
+        if ($user->isPartnerManager()) {
+            $data['assigned_manager_id'] = $user->id;
+        }
+
+        $data['created_by'] = $user->id;
+
+        $client = Client::create($data);
+
+        AuditLogger::log('client.create', $client, null, ['name' => $client->name]);
+
+        return (new ClientResource(
+            $client->load('stage', 'partner:id,name', 'manager:id,name')
+        ))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Редактирование карточки: контакты, заметки, назначения (админ).
+     */
+    public function update(UpdateClientRequest $request, Client $client): ClientResource
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        $data = $request->validated();
+
+        // Переназначение клиента — только администратор
+        if (! $user->isAdmin()) {
+            unset($data['assigned_partner_id'], $data['assigned_manager_id']);
+        }
+
+        $old = $client->only(array_keys($data));
+
+        $client->update($data);
+
+        AuditLogger::log('client.update', $client, $old, $client->only(array_keys($data)));
+
+        return new ClientResource(
+            $client->load('stage', 'partner:id,name', 'manager:id,name')
+        );
+    }
+
+    /**
+     * Смена этапа строительства (канбан, п. 5.1 ТЗ).
+     *
+     * Фиксируется в истории: откуда → куда, кто изменил.
+     */
+    public function changeStage(Request $request, Client $client): ClientResource
+    {
+        $this->authorize('changeStage', $client);
+
+        $validated = Validator::make($request->all(), [
+            'stage_id' => ['nullable', 'integer', 'exists:construction_stages,id'],
+            'comment' => ['nullable', 'string', 'max:500'],
+        ])->validate();
+
+        $newStageId = $validated['stage_id'] ?? null;
+
+        if ($client->stage_id !== $newStageId) {
+            $oldStageId = $client->stage_id;
+
+            ClientStageHistory::create([
+                'client_id' => $client->id,
+                'from_stage_id' => $oldStageId,
+                'to_stage_id' => $newStageId,
+                'changed_by' => $request->user()->id,
+                'comment' => $validated['comment'] ?? null,
+            ]);
+
+            $client->stage_id = $newStageId;
+            $client->save();
+
+            AuditLogger::log('client.stage_change', $client, ['stage_id' => $oldStageId], ['stage_id' => $newStageId]);
+        }
+
+        return new ClientResource(
+            $client->load('stage', 'partner:id,name', 'manager:id,name', 'stageHistory.fromStage', 'stageHistory.toStage', 'stageHistory.changedBy:id,name')
+        );
     }
 }

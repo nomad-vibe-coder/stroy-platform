@@ -39,18 +39,27 @@
 </head>
 <body>
 <div class="container">
-    <p><span class="badge">Этап 1 выполнен</span></p>
+    <p><span class="badge">Этап 2: CRM + Kanban + Vue/Inertia</span></p>
     <h1>{{ config('app.name', 'Строительная платформа') }}</h1>
     <p class="subtitle">CRM партнёров + партнёрская система + личные кабинеты клиентов</p>
 
     <div class="card">
+        <h2>Вход в систему</h2>
+        <p><a href="/login"><strong>→ Войти в CRM</strong></a> · <a href="/register">Регистрация клиента</a></p>
+        <p class="muted">Демо-данные: вход <code>partner@platform.local</code> / <code>password</code> (см. таблицу ниже).</p>
+    </div>
+
+    <div class="card">
         <h2>Статус проекта</h2>
-        <p>Работающий каркас: схема БД, JWT-аутентификация, роли и права, Docker-инфраструктура.</p>
+        <p>Этап 2: CRM-модуль — клиенты, карточки, сделки, задачи, канбан-доска, дашборд, e-mail-рассылки.</p>
         <ul>
+            <li><a href="/dashboard">/dashboard</a> — дашборд партнёра</li>
+            <li><a href="/clients">/clients</a> — клиенты с фильтрами (этап, дата покупки, сумма, источник)</li>
+            <li><a href="/kanban">/kanban</a> — канбан по этапам строительства</li>
+            <li><a href="/deals">/deals</a> — сделки и конечный автомат статусов</li>
+            <li><a href="/tasks">/tasks</a> — задачи и напоминания</li>
+            <li><a href="/mailings">/mailings</a> — e-mail-рассылки через очередь</li>
             <li><a href="/api/health">GET /api/health</a> — проверка состояния (БД, Redis, очередь)</li>
-            <li><code>POST /api/auth/login</code> — вход по email + пароль → JWT</li>
-            <li><code>GET /api/clients</code> — список клиентов (доступ по роли)</li>
-            <li><code>GET /api/admin/users</code> — пользователи (только админ)</li>
         </ul>
     </div>
 

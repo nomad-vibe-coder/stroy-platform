@@ -1,6 +1,7 @@
 ﻿# =====================================================================
-# Быстрый старт — Этап 1 (Windows / PowerShell)
+# Быстрый старт — Этапы 1–2 (Windows / PowerShell)
 # Разворачивает: nginx + php-fpm + PostgreSQL 15 + Redis + queue-worker
+# + фронтенд Vue 3 / Inertia (Vite)
 # =====================================================================
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +12,7 @@ function Step($n, $total, $text) {
     Write-Host "==> [$n/$total] $text" -ForegroundColor Cyan
 }
 
-$total = 7
+$total = 8
 
 # --- 1. .env ---
 Step 1 $total "Создание .env из .env.example"
@@ -37,8 +38,21 @@ Step 4 $total "Установка зависимостей PHP (composer install
 docker compose run --rm app composer install --no-interaction --prefer-dist
 if ($LASTEXITCODE -ne 0) { throw "Ошибка composer install" }
 
-# --- 5. Ключи приложения ---
-Step 5 $total "Генерация APP_KEY и JWT_SECRET"
+# --- 5. Фронтенд (npm) ---
+Step 5 $total "Сборка фронтенда (npm install + npm run build)"
+if (Get-Command npm -ErrorAction SilentlyContinue) {
+    npm install
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка npm install (нужен Node.js 18+)" }
+    npm run build
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка npm run build" }
+    Write-Host "    public/build создан" -ForegroundColor Green
+} else {
+    Write-Host "    npm не найден — соберите фронтенд вручную:" -ForegroundColor Yellow
+    Write-Host "    npm install && npm run build" -ForegroundColor Yellow
+}
+
+# --- 6. Ключи приложения ---
+Step 6 $total "Генерация APP_KEY и JWT_SECRET"
 
 docker compose run --rm app php artisan key:generate --force
 if ($LASTEXITCODE -ne 0) { throw "Ошибка key:generate" }
@@ -56,22 +70,23 @@ if ($envContent -match '(?m)^JWT_SECRET=\s*$') {
     Write-Host "    JWT_SECRET уже задан — пропускаем" -ForegroundColor Yellow
 }
 
-# --- 6. Миграции + демо-данные ---
-Step 6 $total "Миграции БД и демонстрационные данные (роли, клиенты, сделки)"
+# --- 7. Миграции + демо-данные ---
+Step 7 $total "Миграции БД и демонстрационные данные (роли, клиенты, сделки)"
 docker compose run --rm app php artisan migrate --seed --force
 if ($LASTEXITCODE -ne 0) { throw "Ошибка миграций" }
 
-# --- 7. Полный стек ---
-Step 7 $total "Запуск полного стека (nginx, app, queue, db, redis)"
+# --- 8. Полный стек ---
+Step 8 $total "Запуск полного стека (nginx, app, queue, db, redis)"
 docker compose up -d
 if ($LASTEXITCODE -ne 0) { throw "Ошибка запуска стека" }
 
 Write-Host ""
-Write-Host "Готово! Этап 1 развёрнут." -ForegroundColor Green
+Write-Host "Готово! Этапы 1–2 развёрнуты." -ForegroundColor Green
 Write-Host "---------------------------------------------------"
-Write-Host "Сайт:   http://localhost:8080"
-Write-Host "API:    http://localhost:8080/api/health"
-Write-Host "Вход:   admin@platform.local / password"
+Write-Host "Сайт:     http://localhost:8080 (вход: /login)"
+Write-Host "API:      http://localhost:8080/api/health"
+Write-Host "Mailpit:  http://localhost:8025 (рассылки)"
+Write-Host "Вход:     admin@platform.local / password"
 Write-Host ""
 Write-Host "Тесты:  docker compose run --rm app php artisan test"
 Write-Host "Логи:   docker compose logs -f app queue"

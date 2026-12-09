@@ -29,6 +29,20 @@ class ClientResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'deals' => DealResource::collection($this->whenLoaded('deals')),
             'tasks' => TaskResource::collection($this->whenLoaded('tasks')),
+            'stage_history' => $this->whenLoaded('stageHistory', fn () => $this->stageHistory
+                ->map(fn ($entry) => [
+                    'id' => $entry->id,
+                    'from_stage' => $entry->fromStage
+                        ? ['id' => $entry->fromStage->id, 'name' => $entry->fromStage->name]
+                        : null,
+                    'to_stage' => $entry->toStage
+                        ? ['id' => $entry->toStage->id, 'name' => $entry->toStage->name]
+                        : null,
+                    'changed_by' => $entry->changedBy?->name,
+                    'comment' => $entry->comment,
+                    'created_at' => $entry->created_at?->toIso8601String(),
+                ])
+                ->values()),
         ];
     }
 }
