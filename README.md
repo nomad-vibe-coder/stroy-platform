@@ -7,6 +7,10 @@
 партнёра: клиенты, сделки, задачи, канбан, дашборд, e-mail-рассылки
 на Vue 3 + Inertia.
 
+**Репозиторий:** https://github.com/oskar2023god-hue/stroy-platform
+**Демо-витрина (GitHub Pages):** https://oskar2023god-hue.github.io/stroy-platform/
+**Демо-пакет для заказчика:** [Klentu/README.md](Klentu/README.md)
+
 | Слой | Технология |
 |---|---|
 | Бэкенд | Laravel 10+ (PHP 8.2) |
